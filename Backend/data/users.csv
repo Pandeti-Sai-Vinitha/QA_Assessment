@@ -1,0 +1,2 @@
+user_id,employee_id,email,password_hash,role,created_at
+1,1,admin@hexaware.com,pbkdf2_sha256$310000$ec90df3eb27637d8e034a0954fa0d9d5$3922751ec58e8dc47030f9927441abede94455cc10086d6735007493d0b5310c,admin,2026-11-23 05:45:21
