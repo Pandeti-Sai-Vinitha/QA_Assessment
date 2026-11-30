@@ -1,0 +1,24 @@
+section,dimension
+A. Respondent & Application,Profile
+B. Test Process & Coverage,Test Coverage
+C. Test Automation & Pipeline,Test Automation
+C. Test Automation & Pipeline,Testing Tools
+"D. Integration, E2E & Non-functional",Services Testing
+"D. Integration, E2E & Non-functional",End-to-End
+"D. Integration, E2E & Non-functional",Performance
+"D. Integration, E2E & Non-functional",Chaos / Resilience
+"D. Integration, E2E & Non-functional",Accessibility
+E. Test Environments,Test Environment
+F. Test Data,Test Data
+G. Defects & Production Quality,Defect Prevention
+G. Defects & Production Quality,Observability
+H. Delivery Performance & Security,DORA
+H. Delivery Performance & Security,DevSecOps
+I. AI in Engineering & Testing,AI-assisted Engineering
+I. AI in Engineering & Testing,AI in Testing
+I. AI in Engineering & Testing,Testing AI Features
+J. What Will Improve Quality,Improvement Levers
+J. What Will Improve Quality,Tools
+J. What Will Improve Quality,Process
+K. Before the 1-1,Evidence
+K. Before the 1-1,Other

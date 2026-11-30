@@ -35,6 +35,7 @@ export default defineConfig({
       '/auth': 'http://localhost:8000',
       '/session': 'http://localhost:8000',
       '/admin': 'http://localhost:8000',
+      '/catalog': 'http://localhost:8000',
       '/answers': 'http://localhost:8000',
       '/submissions': 'http://localhost:8000',
       '/analytics': 'http://localhost:8000',

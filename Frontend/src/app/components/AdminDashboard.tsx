@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import SurveyHeader from './SurveyHeader';
+import QuestionBankManager from './QuestionBankManager';
 
 const API = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
 
@@ -52,6 +53,7 @@ export default function AdminDashboard({ token, onSignOut }: AdminDashboardProps
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [downloading, setDownloading] = useState(false);
+  const [view, setView] = useState<'respondents' | 'questions'>('respondents');
 
   const load = async () => {
     setLoading(true);
@@ -141,17 +143,52 @@ export default function AdminDashboard({ token, onSignOut }: AdminDashboardProps
       <main className="app-canvas flex-1 min-h-0 overflow-y-auto scrollbar-invisible">
         <section className="brand-soft relative overflow-hidden border-b border-border px-4 md:px-8 pt-6 pb-16">
           <div className="auth-glow auth-glow--1" aria-hidden="true" />
-          <div className="relative z-10 max-w-6xl mx-auto">
-            <div className="text-[10px] uppercase tracking-[0.2em] text-accent font-medium">Overview</div>
-            <h2 className="text-2xl mt-1 text-primary" style={{ fontFamily: 'var(--font-display)' }}>
-              Respondent progress &amp; data export
-            </h2>
-            <p className="text-xs text-muted-foreground mt-1">
-              {loading ? 'Refreshing…' : 'Live view — auto-refreshes every 15 seconds'}
-            </p>
+          <div
+            className={`relative z-10 mx-auto flex flex-wrap items-end justify-between gap-4 ${
+              view === 'questions' ? 'max-w-7xl' : 'max-w-6xl'
+            }`}
+          >
+            <div>
+              <div className="text-[10px] uppercase tracking-[0.2em] text-accent font-medium">
+                {view === 'questions' ? 'Question bank' : 'Overview'}
+              </div>
+              <h2 className="text-2xl mt-1 text-primary" style={{ fontFamily: 'var(--font-display)' }}>
+                {view === 'questions'
+                  ? 'Sections, dimensions & questions'
+                  : 'Respondent progress & data export'}
+              </h2>
+              <p className="text-xs text-muted-foreground mt-1">
+                {view === 'questions'
+                  ? 'Changes are saved to questions.csv and apply to respondents on their next page load.'
+                  : loading
+                    ? 'Refreshing…'
+                    : 'Live view — auto-refreshes every 15 seconds'}
+              </p>
+            </div>
+            <div className="relative grid grid-cols-2 rounded-full border border-border bg-card p-1 text-xs shadow-sm" role="tablist">
+              <span
+                className="auth-toggle__pill absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-primary"
+                style={{ transform: view === 'questions' ? 'translateX(100%)' : 'translateX(0)' }}
+              />
+              {(['respondents', 'questions'] as const).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  aria-selected={view === tab}
+                  onClick={() => setView(tab)}
+                  className={`relative z-10 rounded-full px-4 py-1.5 transition-colors ${
+                    view === tab ? 'text-white' : 'text-primary'
+                  }`}
+                >
+                  {tab === 'respondents' ? 'Respondents' : 'Question bank'}
+                </button>
+              ))}
+            </div>
           </div>
         </section>
 
+        {view === 'respondents' ? (
         <div className="relative z-10 max-w-6xl mx-auto -mt-10 px-4 md:px-8 pb-8 space-y-6">
           {error && <p className="text-sm text-red-600">{error}</p>}
 
@@ -256,10 +293,15 @@ export default function AdminDashboard({ token, onSignOut }: AdminDashboardProps
           </div>
 
           <p className="text-[11px] text-muted-foreground">
-            Download includes CSVs from the data folder (answers, submissions, question_options, etc.).
+            Download includes CSVs from the data folder (questions, answers, submissions, question_options, etc.).
             Password hashes and auth sessions are excluded.
           </p>
         </div>
+        ) : (
+          <div className="relative z-10 max-w-7xl mx-auto -mt-10 px-4 md:px-8 pb-8">
+            <QuestionBankManager token={token} />
+          </div>
+        )}
       </main>
     </div>
   );

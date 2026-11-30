@@ -24,6 +24,20 @@ from config import (
     is_admin_user,
     get_admin_overview,
     build_data_folder_zip,
+    CatalogError,
+    CatalogNotFoundError,
+    get_question_catalog,
+    get_admin_catalog,
+    create_section,
+    rename_section,
+    delete_section,
+    create_dimension,
+    rename_dimension,
+    delete_dimension,
+    create_question,
+    update_question,
+    delete_question,
+    move_question,
 )
 
 app = FastAPI(title="QE Assessment API")
@@ -49,6 +63,47 @@ class SessionSave(BaseModel):
     submission_id: str
     answers: Dict[str, Union[str, List[str]]] = Field(default_factory=dict)
     last_question_id: Optional[str] = None
+
+
+class SectionBody(BaseModel):
+    name: str = Field(..., max_length=200)
+
+
+class SectionRenameBody(BaseModel):
+    name: str = Field(..., max_length=200)
+    new_name: str = Field(..., max_length=200)
+
+
+class DimensionBody(BaseModel):
+    section: str = Field(..., max_length=200)
+    name: str = Field(..., max_length=200)
+
+
+class DimensionRenameBody(DimensionBody):
+    new_name: str = Field(..., max_length=200)
+
+
+class QuestionBody(BaseModel):
+    section: str = Field(..., max_length=200)
+    dimension: str = Field(..., max_length=200)
+    question: str = Field(..., max_length=1000)
+    response_type: str
+    options: List[str] = Field(default_factory=list, max_length=50)
+    evidence: str = Field(default="", max_length=500)
+    mandatory: bool = True
+
+
+class MoveBody(BaseModel):
+    direction: str
+
+
+def _catalog_call(fn, *args):
+    try:
+        return fn(*args)
+    except CatalogNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except CatalogError as e:
+        raise HTTPException(status_code=422, detail=str(e))
 
 
 def require_user(authorization: Optional[str] = Header(default=None)) -> dict[str, str]:
@@ -173,6 +228,67 @@ def admin_download_data(admin: dict[str, str] = Depends(require_admin)):
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/catalog/questions")
+def catalog_questions():
+    """Current question bank (ordered) for the respondent app."""
+    return get_question_catalog()
+
+
+@app.get("/admin/catalog", dependencies=[Depends(require_admin)])
+def admin_catalog():
+    return get_admin_catalog()
+
+
+@app.post("/admin/sections", dependencies=[Depends(require_admin)], status_code=201)
+def admin_create_section(body: SectionBody):
+    return _catalog_call(create_section, body.name)
+
+
+@app.post("/admin/sections/rename", dependencies=[Depends(require_admin)])
+def admin_rename_section(body: SectionRenameBody):
+    return _catalog_call(rename_section, body.name, body.new_name)
+
+
+@app.post("/admin/sections/delete", dependencies=[Depends(require_admin)])
+def admin_delete_section(body: SectionBody):
+    return _catalog_call(delete_section, body.name)
+
+
+@app.post("/admin/dimensions", dependencies=[Depends(require_admin)], status_code=201)
+def admin_create_dimension(body: DimensionBody):
+    return _catalog_call(create_dimension, body.section, body.name)
+
+
+@app.post("/admin/dimensions/rename", dependencies=[Depends(require_admin)])
+def admin_rename_dimension(body: DimensionRenameBody):
+    return _catalog_call(rename_dimension, body.section, body.name, body.new_name)
+
+
+@app.post("/admin/dimensions/delete", dependencies=[Depends(require_admin)])
+def admin_delete_dimension(body: DimensionBody):
+    return _catalog_call(delete_dimension, body.section, body.name)
+
+
+@app.post("/admin/questions", dependencies=[Depends(require_admin)], status_code=201)
+def admin_create_question(body: QuestionBody):
+    return _catalog_call(create_question, body.model_dump())
+
+
+@app.put("/admin/questions/{question_id}", dependencies=[Depends(require_admin)])
+def admin_update_question(question_id: str, body: QuestionBody):
+    return _catalog_call(update_question, question_id, body.model_dump())
+
+
+@app.delete("/admin/questions/{question_id}", dependencies=[Depends(require_admin)])
+def admin_delete_question(question_id: str):
+    return _catalog_call(delete_question, question_id)
+
+
+@app.post("/admin/questions/{question_id}/move", dependencies=[Depends(require_admin)])
+def admin_move_question(question_id: str, body: MoveBody):
+    return _catalog_call(move_question, question_id, body.direction)
 
 
 @app.get(

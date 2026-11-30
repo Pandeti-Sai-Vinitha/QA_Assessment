@@ -2,7 +2,9 @@
 Normalized CSV storage for QE Assessment.
 
 Files in Backend/data/:
-  - question_options.csv  (master options from questions.csv)
+  - questions.csv          (master question bank, editable from the admin console)
+  - question_structure.csv (ordered section/dimension list, incl. empty ones)
+  - question_options.csv  (options derived from questions.csv)
   - submissions.csv       (one row per attempt)
   - answers.csv           (one row per selected/entered answer value)
   - users.csv             (account details with password hashes)
@@ -30,7 +32,9 @@ DATA_DIR = Path(
         "SURVEY_DATA_DIR", str(Path(__file__).resolve().parent / "data")
     )
 ).resolve()
-QUESTIONS_CSV = Path(__file__).resolve().parent.parent / "Frontend" / "questions.csv"
+SEED_QUESTIONS_CSV = Path(__file__).resolve().parent.parent / "Frontend" / "questions.csv"
+QUESTIONS_CSV = DATA_DIR / "questions.csv"
+STRUCTURE_CSV = DATA_DIR / "question_structure.csv"
 OPTIONS_CSV = DATA_DIR / "question_options.csv"
 SUBMISSIONS_CSV = DATA_DIR / "submissions.csv"
 ANSWERS_CSV = DATA_DIR / "answers.csv"
@@ -65,6 +69,18 @@ ANSWER_HEADERS = [
     "answer",
 ]
 OPTION_HEADERS = ["question_id", "option_id", "option_text"]
+QUESTION_HEADERS = [
+    "id",
+    "section",
+    "dimension",
+    "question",
+    "response_type",
+    "response_options",
+    "evidence_or_example",
+    "mandatory",
+]
+STRUCTURE_HEADERS = ["section", "dimension"]
+RESPONSE_TYPES = ("Text", "Single choice", "Multi choice", "Scale 1-4", "Number")
 USER_HEADERS = ["user_id", "employee_id", "email", "password_hash", "role", "created_at"]
 AUTH_SESSION_HEADERS = ["token_hash", "user_id", "expires_at", "created_at"]
 AUTH_SESSION_SECONDS = 60 * 60 * 24 * 30
@@ -246,7 +262,7 @@ def _parse_options(options: str) -> list[str]:
 
 
 def rebuild_question_options() -> None:
-    """Regenerate question_options.csv from Frontend/questions.csv."""
+    """Regenerate question_options.csv from data/questions.csv."""
     if not QUESTIONS_CSV.exists():
         _ensure_csv(OPTIONS_CSV, OPTION_HEADERS)
         return
@@ -263,8 +279,21 @@ def rebuild_question_options() -> None:
     _write_dicts(OPTIONS_CSV, OPTION_HEADERS, rows)
 
 
+def _ensure_question_bank() -> None:
+    if not QUESTIONS_CSV.exists() or not QUESTIONS_CSV.read_text(encoding="utf-8").strip():
+        seed = _read_dicts(SEED_QUESTIONS_CSV)
+        _write_dicts(QUESTIONS_CSV, QUESTION_HEADERS, seed)
+        rebuild_question_options()
+    else:
+        _ensure_csv(QUESTIONS_CSV, QUESTION_HEADERS)
+    if not STRUCTURE_CSV.exists() or not STRUCTURE_CSV.read_text(encoding="utf-8").strip():
+        questions = _read_dicts(QUESTIONS_CSV)
+        _write_dicts(STRUCTURE_CSV, STRUCTURE_HEADERS, _sync_structure(questions, []))
+
+
 def init_db() -> None:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
+    _ensure_question_bank()
     if not OPTIONS_CSV.exists():
         rebuild_question_options()
     else:
@@ -821,24 +850,22 @@ def is_admin_user(user: dict[str, str] | None) -> bool:
     return (user.get("role") or "").strip().lower() == "admin"
 
 
-def _total_question_count() -> int:
-    if not QUESTIONS_CSV.exists():
-        return 0
-    with open(QUESTIONS_CSV, newline="", encoding="utf-8") as f:
-        return sum(1 for row in csv.DictReader(f) if row.get("id") or row.get("question_id"))
+def _current_question_ids() -> set[str]:
+    return {row["id"] for row in _read_dicts(QUESTIONS_CSV) if row.get("id")}
 
 
 def get_admin_overview() -> dict[str, Any]:
     """Respondent list with answered/total counts for the admin dashboard."""
     with _data_lock():
         init_db()
-        total_questions = _total_question_count()
+        question_ids = _current_question_ids()
+        total_questions = len(question_ids)
         answers = _read_dicts(ANSWERS_CSV)
         answered_by_sid: dict[str, set[str]] = {}
         for row in answers:
             sid = row.get("submission_id", "")
             qid = row.get("question_id", "")
-            if sid and qid:
+            if sid and qid in question_ids:
                 answered_by_sid.setdefault(sid, set()).add(qid)
 
         respondents = []
@@ -922,3 +949,332 @@ def build_data_folder_zip() -> bytes:
                     continue
                 zf.write(path, arcname=path.name)
         return buf.getvalue()
+
+
+# ---------------------------------------------------------------------------
+# Question bank management (admin)
+# ---------------------------------------------------------------------------
+
+
+class CatalogError(ValueError):
+    pass
+
+
+class CatalogNotFoundError(CatalogError):
+    pass
+
+
+def _clean_name(value: str, label: str) -> str:
+    name = " ".join((value or "").split())
+    if not name:
+        raise CatalogError(f"{label} is required")
+    if len(name) > 200:
+        raise CatalogError(f"{label} is too long")
+    return name
+
+
+def _sync_structure(
+    questions: list[dict[str, str]], structure: list[dict[str, str]]
+) -> list[dict[str, str]]:
+    """
+    Ordered (section, dimension) list. Keeps saved order, appends any pair that
+    only exists in questions, and drops placeholder rows for sections that
+    already have dimensions.
+    """
+    pairs: list[tuple[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+    for row in [*structure, *questions]:
+        pair = (row.get("section", "").strip(), row.get("dimension", "").strip())
+        if not pair[0] or pair in seen:
+            continue
+        seen.add(pair)
+        pairs.append(pair)
+    sections_with_dims = {s for s, d in pairs if d}
+    return [
+        {"section": s, "dimension": d}
+        for s, d in pairs
+        if d or s not in sections_with_dims
+    ]
+
+
+def _load_catalog() -> tuple[list[dict[str, str]], list[dict[str, str]]]:
+    init_db()
+    questions = [
+        {h: (row.get(h) or "") for h in QUESTION_HEADERS}
+        for row in _read_dicts(QUESTIONS_CSV)
+        if row.get("id")
+    ]
+    structure = _sync_structure(questions, _read_dicts(STRUCTURE_CSV))
+    return questions, structure
+
+
+def _save_catalog(questions: list[dict[str, str]], structure: list[dict[str, str]]) -> None:
+    """Persist questions grouped in structure order so respondents see the same order."""
+    structure = _sync_structure(questions, structure)
+    order = {(r["section"], r["dimension"]): i for i, r in enumerate(structure)}
+    indexed = list(enumerate(questions))
+    indexed.sort(
+        key=lambda item: (
+            order.get((item[1]["section"], item[1]["dimension"]), len(order)),
+            item[0],
+        )
+    )
+    _write_dicts(QUESTIONS_CSV, QUESTION_HEADERS, [q for _, q in indexed])
+    _write_dicts(STRUCTURE_CSV, STRUCTURE_HEADERS, structure)
+    rebuild_question_options()
+
+
+def _section_names(structure: list[dict[str, str]]) -> list[str]:
+    names: list[str] = []
+    for row in structure:
+        if row["section"] not in names:
+            names.append(row["section"])
+    return names
+
+
+def _require_section(structure: list[dict[str, str]], section: str) -> None:
+    if section not in _section_names(structure):
+        raise CatalogNotFoundError(f"Section '{section}' not found")
+
+
+def _require_dimension(structure: list[dict[str, str]], section: str, dimension: str) -> None:
+    if not any(r["section"] == section and r["dimension"] == dimension for r in structure):
+        raise CatalogNotFoundError(f"Dimension '{dimension}' not found in '{section}'")
+
+
+def get_question_catalog() -> list[dict[str, str]]:
+    """Ordered question rows for the respondent app."""
+    with _data_lock():
+        questions, _ = _load_catalog()
+        return questions
+
+
+def get_admin_catalog() -> dict[str, Any]:
+    with _data_lock():
+        questions, structure = _load_catalog()
+    sections: list[dict[str, Any]] = []
+    by_section: dict[str, dict[str, Any]] = {}
+    for row in structure:
+        sec = by_section.get(row["section"])
+        if sec is None:
+            sec = {"name": row["section"], "dimensions": []}
+            by_section[row["section"]] = sec
+            sections.append(sec)
+        if row["dimension"]:
+            sec["dimensions"].append({"name": row["dimension"], "questions": []})
+    for q in questions:
+        sec = by_section[q["section"]]
+        dim = next(d for d in sec["dimensions"] if d["name"] == q["dimension"])
+        dim["questions"].append(
+            {
+                "id": q["id"],
+                "question": q["question"],
+                "response_type": q["response_type"],
+                "options": _parse_options(q["response_options"]),
+                "evidence": q["evidence_or_example"],
+                "mandatory": q["mandatory"].strip().upper() == "Y",
+            }
+        )
+    return {
+        "sections": sections,
+        "response_types": list(RESPONSE_TYPES),
+        "total_questions": len(questions),
+    }
+
+
+def create_section(name: str) -> dict[str, Any]:
+    name = _clean_name(name, "Section name")
+    with _data_lock():
+        questions, structure = _load_catalog()
+        if name in _section_names(structure):
+            raise CatalogError(f"Section '{name}' already exists")
+        structure.append({"section": name, "dimension": ""})
+        _save_catalog(questions, structure)
+    return get_admin_catalog()
+
+
+def rename_section(old_name: str, new_name: str) -> dict[str, Any]:
+    new_name = _clean_name(new_name, "Section name")
+    with _data_lock():
+        questions, structure = _load_catalog()
+        _require_section(structure, old_name)
+        if new_name != old_name and new_name in _section_names(structure):
+            raise CatalogError(f"Section '{new_name}' already exists")
+        for row in [*questions, *structure]:
+            if row["section"] == old_name:
+                row["section"] = new_name
+        _save_catalog(questions, structure)
+    return get_admin_catalog()
+
+
+def delete_section(name: str) -> dict[str, Any]:
+    with _data_lock():
+        questions, structure = _load_catalog()
+        _require_section(structure, name)
+        questions = [q for q in questions if q["section"] != name]
+        structure = [r for r in structure if r["section"] != name]
+        _save_catalog(questions, structure)
+    return get_admin_catalog()
+
+
+def create_dimension(section: str, name: str) -> dict[str, Any]:
+    name = _clean_name(name, "Dimension name")
+    with _data_lock():
+        questions, structure = _load_catalog()
+        _require_section(structure, section)
+        if any(r["section"] == section and r["dimension"] == name for r in structure):
+            raise CatalogError(f"Dimension '{name}' already exists in this section")
+        last = max(i for i, r in enumerate(structure) if r["section"] == section)
+        structure.insert(last + 1, {"section": section, "dimension": name})
+        _save_catalog(questions, structure)
+    return get_admin_catalog()
+
+
+def rename_dimension(section: str, old_name: str, new_name: str) -> dict[str, Any]:
+    new_name = _clean_name(new_name, "Dimension name")
+    with _data_lock():
+        questions, structure = _load_catalog()
+        _require_dimension(structure, section, old_name)
+        if new_name != old_name and any(
+            r["section"] == section and r["dimension"] == new_name for r in structure
+        ):
+            raise CatalogError(f"Dimension '{new_name}' already exists in this section")
+        for row in [*questions, *structure]:
+            if row["section"] == section and row["dimension"] == old_name:
+                row["dimension"] = new_name
+        _save_catalog(questions, structure)
+    return get_admin_catalog()
+
+
+def delete_dimension(section: str, name: str) -> dict[str, Any]:
+    with _data_lock():
+        questions, structure = _load_catalog()
+        _require_dimension(structure, section, name)
+        questions = [
+            q for q in questions if not (q["section"] == section and q["dimension"] == name)
+        ]
+        structure = [
+            r for r in structure if not (r["section"] == section and r["dimension"] == name)
+        ]
+        if not any(r["section"] == section for r in structure):
+            structure.append({"section": section, "dimension": ""})
+        _save_catalog(questions, structure)
+    return get_admin_catalog()
+
+
+def _normalize_question_payload(payload: dict[str, Any]) -> dict[str, str]:
+    text = _clean_name(payload.get("question", ""), "Question text")
+    rtype = payload.get("response_type", "")
+    if rtype not in RESPONSE_TYPES:
+        raise CatalogError(f"Response type must be one of: {', '.join(RESPONSE_TYPES)}")
+
+    raw_options = payload.get("options") or []
+    options: list[str] = []
+    for opt in raw_options:
+        value = " ".join(str(opt).split())
+        if not value:
+            continue
+        if "|" in value:
+            raise CatalogError("Options cannot contain the '|' character")
+        if value not in options:
+            options.append(value)
+
+    if rtype == "Text":
+        options = []
+    elif rtype in ("Single choice", "Multi choice"):
+        if len(options) < 2:
+            raise CatalogError("Choice questions need at least 2 options")
+    elif rtype == "Scale 1-4":
+        if len(options) < 2:
+            raise CatalogError("Scale questions need at least 2 levels")
+    elif rtype == "Number":
+        options = ["0-100", *[o for o in options if o != "0-100"]]
+
+    evidence = " ".join(str(payload.get("evidence") or "").split())
+    return {
+        "question": text,
+        "response_type": rtype,
+        "response_options": _MULTI_SEP.join(options),
+        "evidence_or_example": evidence,
+        "mandatory": "Y" if payload.get("mandatory") else "N",
+    }
+
+
+def _next_question_id(questions: list[dict[str, str]], section: str) -> str:
+    match = re.match(r"^([A-Z])\.", section)
+    prefix = match.group(1) if match else "Q"
+    existing = {q["id"] for q in questions}
+    highest = 0
+    for qid in existing:
+        m = re.fullmatch(rf"{prefix}(\d+)", qid)
+        if m:
+            highest = max(highest, int(m.group(1)))
+    n = highest + 1
+    while f"{prefix}{n:02d}" in existing:
+        n += 1
+    return f"{prefix}{n:02d}"
+
+
+def create_question(payload: dict[str, Any]) -> dict[str, Any]:
+    fields = _normalize_question_payload(payload)
+    section = payload.get("section", "")
+    dimension = payload.get("dimension", "")
+    with _data_lock():
+        questions, structure = _load_catalog()
+        _require_dimension(structure, section, dimension)
+        qid = _next_question_id(questions, section)
+        questions.append({"id": qid, "section": section, "dimension": dimension, **fields})
+        _save_catalog(questions, structure)
+    return {"id": qid, "catalog": get_admin_catalog()}
+
+
+def update_question(question_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+    fields = _normalize_question_payload(payload)
+    with _data_lock():
+        questions, structure = _load_catalog()
+        target = next((q for q in questions if q["id"] == question_id), None)
+        if target is None:
+            raise CatalogNotFoundError(f"Question '{question_id}' not found")
+        section = payload.get("section") or target["section"]
+        dimension = payload.get("dimension") or target["dimension"]
+        _require_dimension(structure, section, dimension)
+        if (section, dimension) != (target["section"], target["dimension"]):
+            # Move to the end of the destination dimension
+            questions.remove(target)
+            questions.append(target)
+        target.update({"section": section, "dimension": dimension, **fields})
+        _save_catalog(questions, structure)
+    return get_admin_catalog()
+
+
+def delete_question(question_id: str) -> dict[str, Any]:
+    with _data_lock():
+        questions, structure = _load_catalog()
+        remaining = [q for q in questions if q["id"] != question_id]
+        if len(remaining) == len(questions):
+            raise CatalogNotFoundError(f"Question '{question_id}' not found")
+        _save_catalog(remaining, structure)
+    return get_admin_catalog()
+
+
+def move_question(question_id: str, direction: str) -> dict[str, Any]:
+    if direction not in ("up", "down"):
+        raise CatalogError("Direction must be 'up' or 'down'")
+    with _data_lock():
+        questions, structure = _load_catalog()
+        idx = next((i for i, q in enumerate(questions) if q["id"] == question_id), None)
+        if idx is None:
+            raise CatalogNotFoundError(f"Question '{question_id}' not found")
+        target = questions[idx]
+        siblings = [
+            i
+            for i, q in enumerate(questions)
+            if q["section"] == target["section"] and q["dimension"] == target["dimension"]
+        ]
+        pos = siblings.index(idx)
+        swap_pos = pos - 1 if direction == "up" else pos + 1
+        if 0 <= swap_pos < len(siblings):
+            j = siblings[swap_pos]
+            questions[idx], questions[j] = questions[j], questions[idx]
+            _save_catalog(questions, structure)
+    return get_admin_catalog()

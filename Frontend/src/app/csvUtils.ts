@@ -48,7 +48,19 @@ function parseOptions(options: string | undefined): QuestionChoice[] {
     });
 }
 
+const API = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
+
+/** Live question bank from the backend; falls back to the bundled CSV if the API is unreachable. */
 export async function fetchQuestionsCSV(): Promise<Record<string, string>[]> {
+  try {
+    const live = await fetch(`${API}/catalog/questions`);
+    if (live.ok && live.headers.get('content-type')?.includes('application/json')) {
+      const rows = (await live.json()) as Record<string, string>[];
+      if (Array.isArray(rows) && rows.length > 0) return rows;
+    }
+  } catch {
+    // fall through to the static copy
+  }
   const response = await fetch('/questions.csv');
   const text = await response.text();
   const lines = text.trim().split(/\r?\n/);

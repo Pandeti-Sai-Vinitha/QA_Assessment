@@ -1,0 +1,73 @@
+id,section,dimension,question,response_type,response_options,evidence_or_example,mandatory
+A01,A. Respondent & Application,Profile,Your name and role,Text,,e.g. Application Lead / Tech Lead,Y
+A02,A. Respondent & Application,Profile,Application / product name,Text,,,Y
+A03,A. Respondent & Application,Profile,How long have you been in your current role on this application?,Single choice,<6 months | 6-12 months | 1-3 years | >3 years,,Y
+A04,A. Respondent & Application,Profile,Business criticality of the application,Single choice,High | Medium | Low,,Y
+A05,A. Respondent & Application,Profile,Application architecture,Single choice,Monolith | Microservices | Hybrid | Packaged / vendor product | Data / batch pipeline | Other,,Y
+A06,A. Respondent & Application,Profile,"Main technology stack (UI, services, data, cloud)",Text,,"e.g. Angular, Java Spring Boot, PostgreSQL, AWS",N
+A07,A. Respondent & Application,Profile,Team composition,Text,,"e.g. Dev 6, QE 2, BA 1, PO 1",Y
+A08,A. Respondent & Application,Profile,How often do you release to Production?,Single choice,Multiple times a day | Weekly | Every sprint | Monthly | Quarterly or less,,Y
+B01,B. Test Process & Coverage,Test Coverage,Are acceptance criteria clear and testable at the start of the sprint?,Scale 1-4,1 = Not in place | 2 = Ad hoc | 3 = Defined & mostly followed | 4 = Optimized & measured | Don't know,,Y
+B02,B. Test Process & Coverage,Test Coverage,Who designs the test cases / scenarios?,Multi choice,Developers | Embedded QE | Separate QA team | BA / PO | Business users,,Y
+B03,B. Test Process & Coverage,Test Coverage,Which test types are performed regularly?,Multi choice,Unit | Component | Integration | Contract | API | UI | End-to-end | Regression | Performance | Security | Accessibility | Exploratory | UAT,,Y
+B04,B. Test Process & Coverage,Test Coverage,Approximate unit test code coverage (%),Number,0-100 | Don't know,SonarQube / JaCoCo report,N
+B05,B. Test Process & Coverage,Test Coverage,What share of testable user stories have automated tests?,Single choice,<25% | 25-50% | 50-75% | >75% | Don't know,Jira / test management data,Y
+B06,B. Test Process & Coverage,Test Coverage,How is regression testing done?,Single choice,"Fully automated in pipeline | Mostly automated, some manual | Mostly manual | Ad hoc / not done",,Y
+B07,B. Test Process & Coverage,Test Coverage,"Is BDD (Gherkin) used, and are scenarios reviewed with BA / PO?",Single choice,"Yes, reviewed jointly | Used, but written by dev/QE only | Not used",,N
+B08,B. Test Process & Coverage,Test Coverage,Does your Definition of Done include test automation and quality gates?,Single choice,Yes | Partial | No | Don't know,,Y
+C01,C. Test Automation & Pipeline,Test Automation,What share of automated tests run in the CI/CD pipeline on every change?,Single choice,<25% | 25-50% | 50-75% | >75% | Don't know,Jenkins / pipeline results,Y
+C02,C. Test Automation & Pipeline,Test Automation,Which quality gates are enforced in the pipeline?,Multi choice,Unit coverage threshold | Static analysis (e.g. SonarQube) | Security scans | Contract tests | API / integration tests | Performance budget | None,,Y
+C03,C. Test Automation & Pipeline,Test Automation,Typical pipeline time from commit to deployable build,Single choice,<15 min | 15-30 min | 30-60 min | >1 hour | Don't know,,N
+C04,C. Test Automation & Pipeline,Test Automation,How often do test failures turn out to be flaky (not real defects)?,Single choice,Rarely | Weekly | Most builds | Not tracked,,Y
+C05,C. Test Automation & Pipeline,Test Automation,"Are any manual steps needed to run automated tests or record their results? If yes, describe.",Text,,e.g. attaching results to Jira manually,N
+C06,C. Test Automation & Pipeline,Testing Tools,Test automation frameworks and tools in use,Text,,"e.g. JUnit, Cucumber, Cypress, Selenium, Postman",Y
+D01,"D. Integration, E2E & Non-functional",Services Testing,How are upstream / downstream dependencies handled during testing?,Multi choice,Real integrated environment | Mocks / stubs in code | Service virtualization tool | Contract tests | Not tested until SIT / UAT,,Y
+D02,"D. Integration, E2E & Non-functional",Services Testing,Maturity of contract testing between services / APIs,Scale 1-4,1 = Not in place | 2 = Ad hoc | 3 = Defined & mostly followed | 4 = Optimized & measured | Don't know,e.g. Pact / PACTFlow,N
+D03,"D. Integration, E2E & Non-functional",End-to-End,How well do end-to-end tests cover critical business flows?,Scale 1-4,1 = Not in place | 2 = Ad hoc | 3 = Defined & mostly followed | 4 = Optimized & measured | Don't know,,Y
+D04,"D. Integration, E2E & Non-functional",End-to-End,Who owns end-to-end tests?,Single choice,Product team | Central / systems team | Shared | Nobody specifically,,N
+D05,"D. Integration, E2E & Non-functional",Performance,How often is performance testing done?,Single choice,"Every release, in pipeline | Major releases only | Ad hoc | Never | Not needed",,Y
+D06,"D. Integration, E2E & Non-functional",Chaos / Resilience,"Is resilience / failure testing done (e.g. dependency outage, failover)?",Single choice,Regularly | Occasionally | Never | Not needed,,N
+D07,"D. Integration, E2E & Non-functional",Accessibility,How is accessibility (WCAG) tested?,Single choice,"Automated in pipeline | Manual, periodic | Not done | N/A (no UI)",,N
+E01,E. Test Environments,Test Environment,Which test environments are available to your team?,Multi choice,Dev | SIT | QA | UAT | Performance | Pre-prod | Ephemeral / per-branch,,Y
+E02,E. Test Environments,Test Environment,Lead time to get a new or refreshed test environment,Single choice,"Self-service, <1 hour | <1 day | 1-5 days | 1-3 weeks | >3 weeks",,Y
+E03,E. Test Environments,Test Environment,How often does environment instability or unavailability block testing?,Single choice,Rarely | Monthly | Weekly | Most days,,Y
+E04,E. Test Environments,Test Environment,Top environment pain points,Text,,"e.g. shared env contention, config drift, downstream system unavailable",N
+F01,F. Test Data,Test Data,Where does your test data come from?,Multi choice,Masked production copies | Synthetic / generated | Manually created | Shared static data sets | Upstream system feeds,,Y
+F02,F. Test Data,Test Data,How long does it take to get data for a new test scenario?,Single choice,Minutes (self-service) | Hours | Days | Weeks,,Y
+F03,F. Test Data,Test Data,How would you rate test data availability and quality (incl. edge cases)?,Scale 1-4,1 = Not in place | 2 = Ad hoc | 3 = Defined & mostly followed | 4 = Optimized & measured | Don't know,,Y
+F04,F. Test Data,Test Data,Are privacy controls (masking / no PII) applied to non-production data?,Single choice,Yes | Partial | No | Don't know,,Y
+F05,F. Test Data,Test Data,Top test data pain points,Text,,,N
+G01,G. Defects & Production Quality,Defect Prevention,Approximate number of Production defects / incidents in the last 6 months,Single choice,0 | 1-5 | 6-15 | >15 | Don't know,Jira / ServiceNow,Y
+G02,G. Defects & Production Quality,Defect Prevention,Where do most escaped defects originate?,Multi choice,Requirements / acceptance criteria | Code | Configuration | Integration | Data | Environment / infrastructure | Vendor product,,Y
+G03,G. Defects & Production Quality,Defect Prevention,Are root causes of Production defects analysed and fed back into tests?,Single choice,Always | Sometimes | Rarely | Never,,Y
+G04,G. Defects & Production Quality,Observability,How is the application validated after a Production deployment?,Multi choice,Automated smoke tests | Synthetic monitoring | Canary / feature flags | Manual checks | None,,Y
+G05,G. Defects & Production Quality,Observability,"Maturity of monitoring, alerting and SLOs for the application",Scale 1-4,1 = Not in place | 2 = Ad hoc | 3 = Defined & mostly followed | 4 = Optimized & measured | Don't know,"e.g. APM dashboards, alerts, error budgets",N
+H01,H. Delivery Performance & Security,DORA,Lead time from code commit to Production,Single choice,<1 day | 1 day-1 week | 1 week-1 month | >1 month | Don't know,,Y
+H02,H. Delivery Performance & Security,DORA,"Change failure rate (deployments causing an incident, rollback or hotfix)",Single choice,<5% | 5-15% | 15-30% | >30% | Don't know,,Y
+H03,H. Delivery Performance & Security,DORA,Typical time to recover from a failed deployment,Single choice,<1 hour | <1 day | 1 day-1 week | >1 week | Don't know,,N
+H04,H. Delivery Performance & Security,DevSecOps,Which security checks are part of your delivery process?,Multi choice,SAST | DAST | Dependency / SCA scanning | Secrets scanning | Container / IaC scanning | SBOM | Periodic pen test | None,,Y
+I01,I. AI in Engineering & Testing,AI-assisted Engineering,Are AI coding assistants used by your team?,Single choice,Widely used | Some developers / pilot | Not permitted | Not yet,,Y
+I02,I. AI in Engineering & Testing,AI-assisted Engineering,Are there extra review or test checks for AI-generated code?,Single choice,Yes | Partial | No | Don't know,,N
+I03,I. AI in Engineering & Testing,AI in Testing,Where is AI used in testing today?,Multi choice,Test case generation | Test script generation | Test data generation | Self-healing automation | Defect triage / log analysis | None,,Y
+I04,I. AI in Engineering & Testing,Testing AI Features,"Does the application include AI / ML / LLM features? If yes, how are they tested?",Text,,"e.g. evaluation sets, guardrails, bias / drift checks",N
+J01,J. What Will Improve Quality,Improvement Levers,Impact on quality: synthetic test data generated on demand,Scale 1-4,1 = Low impact | 2 = Some impact | 3 = Significant impact | 4 = High impact | N/A,,Y
+J02,J. What Will Improve Quality,Improvement Levers,"Impact on quality: masked, production-like data subsets",Scale 1-4,1 = Low impact | 2 = Some impact | 3 = Significant impact | 4 = High impact | N/A,,Y
+J03,J. What Will Improve Quality,Improvement Levers,Impact on quality: service / test environment virtualization (simulating dependent systems),Scale 1-4,1 = Low impact | 2 = Some impact | 3 = Significant impact | 4 = High impact | N/A,"e.g. Mountebank, WireMock",Y
+J04,J. What Will Improve Quality,Improvement Levers,"Impact on quality: on-demand, ephemeral test environments",Scale 1-4,1 = Low impact | 2 = Some impact | 3 = Significant impact | 4 = High impact | N/A,,Y
+J05,J. What Will Improve Quality,Improvement Levers,Impact on quality: contract testing between services,Scale 1-4,1 = Low impact | 2 = Some impact | 3 = Significant impact | 4 = High impact | N/A,,Y
+J06,J. What Will Improve Quality,Improvement Levers,Impact on quality: better or consolidated testing tools,Scale 1-4,1 = Low impact | 2 = Some impact | 3 = Significant impact | 4 = High impact | N/A,,Y
+J07,J. What Will Improve Quality,Improvement Levers,Impact on quality: AI-assisted test generation and maintenance,Scale 1-4,1 = Low impact | 2 = Some impact | 3 = Significant impact | 4 = High impact | N/A,,Y
+J08,J. What Will Improve Quality,Improvement Levers,Impact on quality: process change - clearer acceptance criteria / three-amigos / BDD,Scale 1-4,1 = Low impact | 2 = Some impact | 3 = Significant impact | 4 = High impact | N/A,,Y
+J09,J. What Will Improve Quality,Improvement Levers,Impact on quality: process change - in-sprint automation as part of Definition of Done,Scale 1-4,1 = Low impact | 2 = Some impact | 3 = Significant impact | 4 = High impact | N/A,,Y
+J10,J. What Will Improve Quality,Improvement Levers,Impact on quality: process change - streamlined UAT (move acceptance testing in-sprint),Scale 1-4,1 = Low impact | 2 = Some impact | 3 = Significant impact | 4 = High impact | N/A,,Y
+J11,J. What Will Improve Quality,Improvement Levers,"Impact on quality: faster, more reliable pipelines (parallel runs, flaky-test management)",Scale 1-4,1 = Low impact | 2 = Some impact | 3 = Significant impact | 4 = High impact | N/A,,Y
+J12,J. What Will Improve Quality,Improvement Levers,Impact on quality: better observability and production validation,Scale 1-4,1 = Low impact | 2 = Some impact | 3 = Significant impact | 4 = High impact | N/A,,Y
+J13,J. What Will Improve Quality,Improvement Levers,Impact on quality: QE skills and training for the team,Scale 1-4,1 = Low impact | 2 = Some impact | 3 = Significant impact | 4 = High impact | N/A,,Y
+J14,J. What Will Improve Quality,Improvement Levers,"From the levers above, list your top 3 in priority order",Text,,"Use the Q_IDs, e.g. J03, J01, J09",Y
+J15,J. What Will Improve Quality,Tools,"Which tools would you like to introduce, replace or retire - and why?",Text,,,N
+J16,J. What Will Improve Quality,Process,Which process changes do you believe would most improve quality?,Text,,,Y
+J17,J. What Will Improve Quality,Process,What is the single biggest blocker to quality on your application today?,Text,,,Y
+J18,J. What Will Improve Quality,Process,One thing your team should stop doing,Text,,,N
+K01,K. Before the 1-1,Evidence,What can you share before the 1-1 discussion?,Multi choice,Jira project keys | Repository list | Pipeline links | SonarQube project | Test reports | Monitoring dashboards | Incident / RCA reports,Read-only access is sufficient,Y
+K02,K. Before the 1-1,Evidence,Who else should join the 1-1 discussion?,Text,,"e.g. QE lead, Platform / SRE, Security champion",N
+K03,K. Before the 1-1,Other,Anything else you would like the assessment team to know?,Text,,,N
