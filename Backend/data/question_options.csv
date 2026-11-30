@@ -1,0 +1,282 @@
+question_id,option_id,option_text
+A03,1,<6 months
+A03,2,6-12 months
+A03,3,1-3 years
+A03,4,>3 years
+A04,1,High
+A04,2,Medium
+A04,3,Low
+A05,1,Monolith
+A05,2,Microservices
+A05,3,Hybrid
+A05,4,Packaged / vendor product
+A05,5,Data / batch pipeline
+A05,6,Other
+A08,1,Multiple times a day
+A08,2,Weekly
+A08,3,Every sprint
+A08,4,Monthly
+A08,5,Quarterly or less
+B01,1,1 = Not in place
+B01,2,2 = Ad hoc
+B01,3,3 = Defined & mostly followed
+B01,4,4 = Optimized & measured
+B01,5,Don't know
+B02,1,Developers
+B02,2,Embedded QE
+B02,3,Separate QA team
+B02,4,BA / PO
+B02,5,Business users
+B03,1,Unit
+B03,2,Component
+B03,3,Integration
+B03,4,Contract
+B03,5,API
+B03,6,UI
+B03,7,End-to-end
+B03,8,Regression
+B03,9,Performance
+B03,10,Security
+B03,11,Accessibility
+B03,12,Exploratory
+B03,13,UAT
+B04,1,0-100
+B04,2,Don't know
+B05,1,<25%
+B05,2,25-50%
+B05,3,50-75%
+B05,4,>75%
+B05,5,Don't know
+B06,1,Fully automated in pipeline
+B06,2,"Mostly automated, some manual"
+B06,3,Mostly manual
+B06,4,Ad hoc / not done
+B07,1,"Yes, reviewed jointly"
+B07,2,"Used, but written by dev/QE only"
+B07,3,Not used
+B08,1,Yes
+B08,2,Partial
+B08,3,No
+B08,4,Don't know
+C01,1,<25%
+C01,2,25-50%
+C01,3,50-75%
+C01,4,>75%
+C01,5,Don't know
+C02,1,Unit coverage threshold
+C02,2,Static analysis (e.g. SonarQube)
+C02,3,Security scans
+C02,4,Contract tests
+C02,5,API / integration tests
+C02,6,Performance budget
+C02,7,None
+C03,1,<15 min
+C03,2,15-30 min
+C03,3,30-60 min
+C03,4,>1 hour
+C03,5,Don't know
+C04,1,Rarely
+C04,2,Weekly
+C04,3,Most builds
+C04,4,Not tracked
+D01,1,Real integrated environment
+D01,2,Mocks / stubs in code
+D01,3,Service virtualization tool
+D01,4,Contract tests
+D01,5,Not tested until SIT / UAT
+D02,1,1 = Not in place
+D02,2,2 = Ad hoc
+D02,3,3 = Defined & mostly followed
+D02,4,4 = Optimized & measured
+D02,5,Don't know
+D03,1,1 = Not in place
+D03,2,2 = Ad hoc
+D03,3,3 = Defined & mostly followed
+D03,4,4 = Optimized & measured
+D03,5,Don't know
+D04,1,Product team
+D04,2,Central / systems team
+D04,3,Shared
+D04,4,Nobody specifically
+D05,1,"Every release, in pipeline"
+D05,2,Major releases only
+D05,3,Ad hoc
+D05,4,Never
+D05,5,Not needed
+D06,1,Regularly
+D06,2,Occasionally
+D06,3,Never
+D06,4,Not needed
+D07,1,Automated in pipeline
+D07,2,"Manual, periodic"
+D07,3,Not done
+D07,4,N/A (no UI)
+E01,1,Dev
+E01,2,SIT
+E01,3,QA
+E01,4,UAT
+E01,5,Performance
+E01,6,Pre-prod
+E01,7,Ephemeral / per-branch
+E02,1,"Self-service, <1 hour"
+E02,2,<1 day
+E02,3,1-5 days
+E02,4,1-3 weeks
+E02,5,>3 weeks
+E03,1,Rarely
+E03,2,Monthly
+E03,3,Weekly
+E03,4,Most days
+F01,1,Masked production copies
+F01,2,Synthetic / generated
+F01,3,Manually created
+F01,4,Shared static data sets
+F01,5,Upstream system feeds
+F02,1,Minutes (self-service)
+F02,2,Hours
+F02,3,Days
+F02,4,Weeks
+F03,1,1 = Not in place
+F03,2,2 = Ad hoc
+F03,3,3 = Defined & mostly followed
+F03,4,4 = Optimized & measured
+F03,5,Don't know
+F04,1,Yes
+F04,2,Partial
+F04,3,No
+F04,4,Don't know
+G01,1,0
+G01,2,1-5
+G01,3,6-15
+G01,4,>15
+G01,5,Don't know
+G02,1,Requirements / acceptance criteria
+G02,2,Code
+G02,3,Configuration
+G02,4,Integration
+G02,5,Data
+G02,6,Environment / infrastructure
+G02,7,Vendor product
+G03,1,Always
+G03,2,Sometimes
+G03,3,Rarely
+G03,4,Never
+G04,1,Automated smoke tests
+G04,2,Synthetic monitoring
+G04,3,Canary / feature flags
+G04,4,Manual checks
+G04,5,None
+G05,1,1 = Not in place
+G05,2,2 = Ad hoc
+G05,3,3 = Defined & mostly followed
+G05,4,4 = Optimized & measured
+G05,5,Don't know
+H01,1,<1 day
+H01,2,1 day-1 week
+H01,3,1 week-1 month
+H01,4,>1 month
+H01,5,Don't know
+H02,1,<5%
+H02,2,5-15%
+H02,3,15-30%
+H02,4,>30%
+H02,5,Don't know
+H03,1,<1 hour
+H03,2,<1 day
+H03,3,1 day-1 week
+H03,4,>1 week
+H03,5,Don't know
+H04,1,SAST
+H04,2,DAST
+H04,3,Dependency / SCA scanning
+H04,4,Secrets scanning
+H04,5,Container / IaC scanning
+H04,6,SBOM
+H04,7,Periodic pen test
+H04,8,None
+I01,1,Widely used
+I01,2,Some developers / pilot
+I01,3,Not permitted
+I01,4,Not yet
+I02,1,Yes
+I02,2,Partial
+I02,3,No
+I02,4,Don't know
+I03,1,Test case generation
+I03,2,Test script generation
+I03,3,Test data generation
+I03,4,Self-healing automation
+I03,5,Defect triage / log analysis
+I03,6,None
+J01,1,1 = Low impact
+J01,2,2 = Some impact
+J01,3,3 = Significant impact
+J01,4,4 = High impact
+J01,5,N/A
+J02,1,1 = Low impact
+J02,2,2 = Some impact
+J02,3,3 = Significant impact
+J02,4,4 = High impact
+J02,5,N/A
+J03,1,1 = Low impact
+J03,2,2 = Some impact
+J03,3,3 = Significant impact
+J03,4,4 = High impact
+J03,5,N/A
+J04,1,1 = Low impact
+J04,2,2 = Some impact
+J04,3,3 = Significant impact
+J04,4,4 = High impact
+J04,5,N/A
+J05,1,1 = Low impact
+J05,2,2 = Some impact
+J05,3,3 = Significant impact
+J05,4,4 = High impact
+J05,5,N/A
+J06,1,1 = Low impact
+J06,2,2 = Some impact
+J06,3,3 = Significant impact
+J06,4,4 = High impact
+J06,5,N/A
+J07,1,1 = Low impact
+J07,2,2 = Some impact
+J07,3,3 = Significant impact
+J07,4,4 = High impact
+J07,5,N/A
+J08,1,1 = Low impact
+J08,2,2 = Some impact
+J08,3,3 = Significant impact
+J08,4,4 = High impact
+J08,5,N/A
+J09,1,1 = Low impact
+J09,2,2 = Some impact
+J09,3,3 = Significant impact
+J09,4,4 = High impact
+J09,5,N/A
+J10,1,1 = Low impact
+J10,2,2 = Some impact
+J10,3,3 = Significant impact
+J10,4,4 = High impact
+J10,5,N/A
+J11,1,1 = Low impact
+J11,2,2 = Some impact
+J11,3,3 = Significant impact
+J11,4,4 = High impact
+J11,5,N/A
+J12,1,1 = Low impact
+J12,2,2 = Some impact
+J12,3,3 = Significant impact
+J12,4,4 = High impact
+J12,5,N/A
+J13,1,1 = Low impact
+J13,2,2 = Some impact
+J13,3,3 = Significant impact
+J13,4,4 = High impact
+J13,5,N/A
+K01,1,Jira project keys
+K01,2,Repository list
+K01,3,Pipeline links
+K01,4,SonarQube project
+K01,5,Test reports
+K01,6,Monitoring dashboards
+K01,7,Incident / RCA reports
